@@ -13,6 +13,8 @@ The network is organized into three floors:
 The design includes eight departmental VLANs, two Layer 3 core switches, six floor/access switches, an edge router, and an ISP router.
 ## Topology Images
 
+- [Network Topology](https://bhuvaneshmarpally.github.io/Multi-floor_Enterprise_Network/Multi-floor_Enterprise_Network.html)
+
 ### Topology 1
 
 ![Network Topology 1](Topology1.png)
@@ -22,6 +24,8 @@ The design includes eight departmental VLANs, two Layer 3 core switches, six flo
 ![Network Topology 2](Topology.svg)
 
 ## Network Devices
+
+- [Each_Device_Configuration](https://bhuvaneshmarpally.github.io/Multi-floor_Enterprise_Network/Each_Device_Configuration.html)
 
 | Device | Role |
 |---|---|
