@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Device commands – 9 devices</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--text:#1b2430;--muted:#5b6675;--line:#d5dae1;--head:#e8edf3;--code:#0b5cad;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--surface:#1a2029;--text:#e6ebf2;--muted:#9aa6b6;--line:#2c3542;--head:#222b37;--code:#7cc0ff}}
+:root[data-theme="dark"]{--bg:#12161c;--surface:#1a2029;--text:#e6ebf2;--muted:#9aa6b6;--line:#2c3542;--head:#222b37;--code:#7cc0ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:20px 16px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:1.15rem;margin:0 0 4px}
+p{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:max-content;min-width:100%}
+th,td{padding:10px 14px;border-right:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--head);font-size:.9rem;border-bottom:1px solid var(--line)}
+td{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.85rem;color:var(--code);padding-top:4px;padding-bottom:4px}
+td.sec{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:.9rem;font-weight:600;color:var(--text);background:var(--head);padding-top:8px;padding-bottom:8px;border-right:0}
+th:last-child,td:last-child{border-right:0}
+</style>
+</head>
+<body>
+<h1>Device commands – 9 devices</h1>
+<p>Each command is one full line. Scroll sideways to see all devices. The prompt shows the mode: &gt; user, # privileged, (config)# global config.</p>
+<div class="wrap"><table id="t"></table></div>
+<script>
+    
+var d=[["EDGE-R1","Router"],["CORE-SW1","Switch"],["CORE-SW2","Switch"],["F1-SW1","Switch"],["F1-SW2","Switch"],["F2-SW1","Switch"],["F2-SW2","Switch"],["F3-SW1","Switch"],["F3-SW2","Switch"]];
+var B="\u00a0";
+function isE(n){return n=="EDGE-R1"}
+var V=[["10","MGNT"],["20","Sales"],["30","HR"],["40","DEV"],["50","QA"],["60","UI/UX"],["70","IT"],["80","SERVER"]];
+var S=[
+{t:"Changing the device name",f:function(n,o){return [o+">enable",o+"#configure terminal",o+"(config)#hostname "+n]}},
+{t:"Assigning trunk ports",f:function(n,o){if(isE(n))return [];var r=n.indexOf("CORE")==0?"1 - 7":"1 - 3";return [n+"(config)#interface range GigabitEthernet1/0/"+r,n+"(config-if-range)#switchport mode trunk",n+"(config-if-range)#exit"]}},
+{t:"Configuring VTP",f:function(n,o){if(isE(n))return [];var p=n+"(config)#";if(n=="CORE-SW1"){var a=[p+"vtp domain WEB-DEV",p+"vtp mode server",p+"vtp version 2",p+"vtp password web-dev@123"];V.forEach(function(v){a.push(p+"vlan "+v[0]);a.push(n+"(config-vlan)#name "+v[1]);a.push(n+"(config-vlan)#exit")});return a}return [p+"vtp domain WEB-DEV",p+"vtp mode client",p+"vtp version 2",p+"vtp password cisco123"]}},
+{t:"Assigning access ports to VLANs",f:function(n,o){var m=n.match(/^F(\d)-/);if(!m)return [];var v={"1":[10,20,30],"2":[40,50,60],"3":[70,80]}[m[1]];var r=["6-10","11-15","16-20"];var a=[];v.forEach(function(x,i){a.push(n+"(config)#interface range g1/0/"+r[i]);a.push(n+"(config-if-range)#switchport mode access");a.push(n+"(config-if-range)#switchport access vlan "+x);a.push(n+"(config-if-range)#exit")});return a}},
+{t:"Enabling routing and configuring VLAN interfaces (SVIs) on core switches",f:function(n,o){if(n.indexOf("CORE")!=0)return [];var h=n=="CORE-SW1"?2:3;var a=[n+"(config)#ip routing"];for(var v=10;v<=80;v+=10){a.push(n+"(config)#interface vlan "+v);a.push(n+"(config-if)#ip address 192.168."+v+"."+h+" 255.255.255.0");a.push(n+"(config-if)#no shutdown");a.push(n+"(config-if)#exit")}return a}},
+{t:"Configuring HSRP default gateway on core switches",f:function(n,o){if(n.indexOf("CORE")!=0)return [];var a=[];for(var v=10;v<=80;v+=10){a.push(n+"(config)#interface vlan "+v);a.push(n+"(config-if)#standby version 2");a.push(n+"(config-if)#standby "+v+" ip 192.168."+v+".1");if(n=="CORE-SW1")a.push(n+"(config-if)#standby "+v+" priority 110");a.push(n+"(config-if)#standby "+v+" preempt");a.push(n+"(config-if)#exit")}return a}},
+{t:"Configuring DHCP excluded addresses and pools on core switches",f:function(n,o){if(n.indexOf("CORE")!=0)return [];var a=[],p=n+"(config)#",c=n+"(dhcp-config)#",s=n=="CORE-SW1",v,b;for(v=10;v<=80;v+=10){b="192.168."+v+".";if(s){a.push(p+"ip dhcp excluded-address "+b+"1 "+b+"3");if(v==80)a.push(p+"ip dhcp excluded-address "+b+"80");a.push(p+"ip dhcp excluded-address "+b+"127 "+b+"254")}else a.push(p+"ip dhcp excluded-address "+b+"1 "+b+"128")}for(v=10;v<=80;v+=10){b="192.168."+v+".";a.push(p+"ip dhcp pool VLAN"+v);a.push(c+"network "+b+"0 255.255.255.0");a.push(c+"default-router "+b+"1");a.push(c+"dns-server 192.168.80.80");a.push(c+"exit")}return a}},
+{t:"Configuring routed links between EDGE-R1 and core switches (192.168.9.0/30 and 192.168.9.4/30)",f:function(n,o){var m={"EDGE-R1":[["GigabitEthernet0/0","192.168.9.2"],["GigabitEthernet0/1","192.168.9.6"]],"CORE-SW1":[["GigabitEthernet1/0/24","192.168.9.1"]],"CORE-SW2":[["GigabitEthernet1/0/24","192.168.9.5"]]}[n];if(!m)return [];var a=[];m.forEach(function(x){a.push(n+"(config)#interface "+x[0]);if(n!="EDGE-R1")a.push(n+"(config-if)#no switchport");a.push(n+"(config-if)#ip address "+x[1]+" 255.255.255.252");a.push(n+"(config-if)#no shutdown");a.push(n+"(config-if)#exit")});return a}},
+{t:"Configuring the ISP uplink on EDGE-R1",f:function(n,o){if(n!="EDGE-R1")return [];return [n+"(config)#interface GigabitEthernet0/2",n+"(config-if)#ip address 203.0.113.2 255.255.255.252",n+"(config-if)#no shutdown",n+"(config-if)#exit",n+"(config)#ip route 0.0.0.0 0.0.0.0 203.0.113.1"]}},
+{t:"Configuring OSPF on EDGE-R1 and core switches",f:function(n,o){var p=n+"(config-router)#";if(n=="EDGE-R1")return [n+"(config)#router ospf 1",p+"network 192.168.9.0 0.0.0.3 area 0",p+"network 192.168.9.4 0.0.0.3 area 0",p+"default-information originate",p+"exit"];if(n.indexOf("CORE")!=0)return [];var l=n=="CORE-SW1"?"192.168.9.0":"192.168.9.4";var a=[n+"(config)#router ospf 1",p+"passive-interface default",p+"no passive-interface GigabitEthernet1/0/24",p+"network "+l+" 0.0.0.3 area 0"];for(var v=10;v<=80;v+=10)a.push(p+"network 192.168."+v+".0 0.0.0.255 area 0");a.push(p+"exit");return a}},
+{t:"Configuring NAT overload (PAT) on EDGE-R1",f:function(n,o){if(n!="EDGE-R1")return [];return [n+"(config)#access-list 1 permit 192.168.0.0 0.0.255.255",n+"(config)#interface GigabitEthernet0/0",n+"(config-if)#ip nat inside",n+"(config-if)#exit",n+"(config)#interface GigabitEthernet0/1",n+"(config-if)#ip nat inside",n+"(config-if)#exit",n+"(config)#interface GigabitEthernet0/2",n+"(config-if)#ip nat outside",n+"(config-if)#exit",n+"(config)#ip nat inside source list 1 interface GigabitEthernet0/2 overload"]}},
+{t:"Configuring the ISP router (extra router, shown in the EDGE-R1 column)",f:function(n,o){if(n!="EDGE-R1")return [];return ["Router>enable","Router#configure terminal","Router(config)#hostname ISP-R1","ISP-R1(config)#interface GigabitEthernet0/0","ISP-R1(config-if)#ip address 203.0.113.1 255.255.255.252","ISP-R1(config-if)#no shutdown","ISP-R1(config-if)#exit"]}}
+];
+var h="<tr>"+d.map(function(x){return "<th>"+x[0]+"</th>"}).join("")+"</tr>";
+S.forEach(function(s){
+ h+="<tr><td class=\"sec\" colspan=\"9\">"+s.t+"</td></tr>";
+ var c=d.map(function(x){return s.f(x[0],x[1])});
+ var m=Math.max.apply(null,c.map(function(a){return a.length}));
+ for(var i=0;i<m;i++){h+="<tr>"+c.map(function(a){return "<td>"+(a[i]||B)+"</td>"}).join("")+"</tr>"}
+});
+document.getElementById("t").innerHTML=h;
+</script>
+</body>
+</html>
